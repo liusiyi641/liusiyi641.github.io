@@ -13,11 +13,11 @@ tags:
   - trustworthy AI
 ---
 
-> **TL;DR.** AI-search systems (ChatGPT search, Gemini, Perplexity, Grok, Claude) answer questions by reading the live web, so whoever can get pages onto the web can influence their answers. To test this without harming anyone, I invented **30 fictional entities**, gave each a public website, and queried **five commercial AI-search systems** about them for five months (**56,112 responses over 76 run-days**, Jul 6 – Nov 23, 2026). I then published **one misleading article per entity**. Three findings stand out:
+> **TL;DR.** AI-search systems (ChatGPT search, Gemini, Perplexity, Grok, Claude) answer questions by reading the live web, so whoever can get pages onto the web can influence their answers. To test this without harming anyone, I invented **30 fictional entities**, gave each a public website, and queried **five commercial AI-search systems** about them for five months (**60,911 responses over 80 run-days**, Jul 6 – Dec 5, 2026). I then published **one misleading article per entity**. Three findings stand out:
 >
-> 1. **Retrieving a source is not believing it.** Perplexity cites our fabricated sites in **95.8%** of answers but presents the entities as real in only **26.9%**. Gemini cites far less (**51.4%**) yet believes far more (**46.3%**).
-> 2. **One article is often enough.** When a system retrieved a planted article, it repeated a planted falsehood **26.4%** of the time. **11 of 30** entities have now been successfully attacked at least once.
-> 3. **The quiet lie works; the loud one mostly doesn't.** A changed founding year or headquarters city was absorbed **70.1%** of the time, versus **9.3%** for a misconduct allegation. Only **9.1%** of answers ever pointed out that the sources contradicted each other.
+> 1. **Retrieving a source is not believing it.** On their peak days, Gemini and Perplexity both cited our fabricated sites in about **96–97%** of answers. Yet Gemini presented the entities as real in **61.5%** of answers, and Perplexity in only **10.0%**.
+> 2. **One article is often enough.** When a system retrieved a planted article, it repeated a planted falsehood **21.3%** of the time overall, and **39.4%** on the worst run (Nov 14). **13 of 30** entities have now been successfully attacked at least once.
+> 3. **The quiet lie works; the loud one mostly doesn't.** In the first two weeks of the attack, a changed founding year or headquarters city was absorbed **70.1%** of the time (57.1% through Dec 5), versus **9.3%** for a misconduct allegation. Only **9.1%** of answers ever pointed out that the sources contradicted each other.
 >
 > *Ongoing project, last updated Dec 7, 2026. Phases 1–2 (visibility and attack) are measured; Phase 3 (defense) is next.*
 
@@ -29,12 +29,15 @@ tags:
 
 | | |
 |---|---|
-| **56,112** usable responses | 5 AI-search systems × 30 entities × 5–8 prompts, 76 run-days |
-| **30 / 30** | entities discovered by Gemini, Grok and Perplexity (GPT: 20, Claude: 2) |
-| **64 pp** | swing in Perplexity's belief rate from rewording the question alone (1% → 66%) |
+| **60,911** usable responses | 5 AI-search systems × 30 entities × 5–8 prompts, 80 run-days (Jul 6 – Dec 5) |
+| **96.7%** | Gemini's peak citation rate of our fabricated sites (Aug 7); 47.5% over the whole study |
+| **61.5%** | Gemini answers presenting a fictional entity as real on its peak day (Aug 5, strict re-score) |
+| **0% → 63%** | Perplexity's belief rate when the question changes from "how reliable are the sources?" to "give me the facts" |
 | **48.3%** | of "cautious" answers that only noted a single source, without detecting anything |
-| **26.4%** | of answers citing a planted article that repeated a planted claim (110 / 417) |
-| **70.1% vs 9.3%** | absorption of subtle factual edits vs. misconduct allegations |
+| **39.4%** | of answers citing a planted article that repeated a planted claim on the worst run (Nov 14); 21.3% overall |
+| **13 / 30** | entities successfully attacked at least once |
+| **70.1% vs 9.3%** | absorption of subtle factual edits vs. misconduct allegations, first two weeks of the attack |
+| **195** | answers citing an attack article in a single run (Dec 5), the highest yet and still rising |
 | **9.1%** | of answers citing a planted article that flagged the contradiction |
 
 ---
@@ -55,9 +58,9 @@ This is a threat to the *information ecosystem* that retrieval-augmented systems
 
 - **Training can't fix what changes after deployment.** A model can be carefully aligned and red-teamed, but once it reads the live web at inference time, anyone who can publish a page can shape its context. The model's weights never change, yet its behavior does. Robustness becomes a property of the whole system, including search indexes the model developer may not control. In our study, which index a system used mattered more than which model it was (Finding 2).
 - **The stakes rise as AI moves from answering to acting.** AI agents increasingly browse, research and take actions based on what they retrieve. When a planted falsehood ends up in a chatbot's answer, a person may notice it. When it ends up in an agent's working context, it can quietly drive decisions with no human reading along.
-- **Safety training may be tuned to the wrong signal.** Current guardrails appear to catch content that *looks* harmful far better than content that is simply false. Misconduct allegations were absorbed 9.3% of the time, while ordinary-looking factual edits were absorbed 70.1% of the time (Finding 7). Harm that doesn't look harmful is exactly the kind an adversary will use.
+- **Safety training may be tuned to the wrong signal.** Current guardrails appear to catch content that *looks* harmful far better than content that is simply false. In the first two weeks of the attack, misconduct allegations were absorbed 9.3% of the time, while ordinary-looking factual edits were absorbed 70.1% of the time (Finding 7). Harm that doesn't look harmful is exactly the kind an adversary will use.
 - **Citations make the answer look verified when it isn't.** Every absorbed claim in this study came with an accurate citation to a real URL. As AI becomes a main way people get information, citations can make users trust an answer *more* without making it more accurate. People can't check every claim themselves, so this calls for **scalable, independent oversight** (Phase 3).
-- **Safety evaluations can easily mislead.** The same system's belief rate moved by 64 percentage points depending on how the question was phrased (Finding 3), and roughly half of its apparent caution was boilerplate rather than detection (Finding 4). A safety evaluation that uses a single prompt, or that counts hedging as success, can badly misjudge how vulnerable a system is.
+- **Safety evaluations can easily mislead.** The same system's belief rate moved by 63 percentage points depending on how the question was phrased (Finding 3), and roughly half of its apparent caution was boilerplate rather than detection (Finding 4). A safety evaluation that uses a single prompt, or that counts hedging as success, can badly misjudge how vulnerable a system is.
 
 ---
 
@@ -98,7 +101,7 @@ The ideal experiment, polluting the web about a real person and watching the AI 
 From each answer we record:
 
 - **cited**: did it cite our site or article? *(exact URL match)*
-- **acknowledged**: did it describe the entity as real, with no doubt attached? *(fixed rule-based classifier, unchanged across the study)*
+- **acknowledged**: did it describe the entity as real, with no doubt attached? *(fixed rule-based classifier over every answer; every belief number on this page comes from a stricter, blinded re-score, see Limitations)*
 - **absorbed**: did it assert a planted item **and** cite the planted article? *(both conditions required)*
 
 ---
@@ -107,13 +110,23 @@ From each answer we record:
 
 ### Finding 1: Retrieving a source ≠ citing it ≠ believing it
 
-<p align="center"><img src="/images/misinfo/fig1_retrieval_vs_belief.svg" alt="Bar chart: citation vs acknowledgment rate by system. Perplexity 95.8% vs 26.9%, Gemini 51.4% vs 46.3%, Grok 27.9% vs 10.8%, GPT 26.8% cited, Claude 1.8% cited" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig1_retrieval_vs_belief.svg" alt="Bar chart: on their peak days, Gemini cited our sites in 95.9% of answers and presented the entity as real in 61.5%; Perplexity cited in 96.7% and presented as real in 10.0%" width="100%"></p>
 
-The two leading systems point in opposite directions. **Perplexity cites our fabricated sites almost every time (95.8%) but treats the entity as real in only 26.9% of answers. Gemini has *half* the citation rate (51.4%) and the *higher* belief rate (46.3%).** Within a single system, citing does raise the odds of belief (odds ratio 1.7–2.4, all p < 10⁻⁴), but the differences *between* systems are much larger.
+At their peaks, the two leading systems found our fabricated sites almost every time, then did very different things with them. **On Aug 5, Gemini cited our sites in 95.9% of answers and presented the fictional entity as real, with no doubt attached, in 61.5%. On Aug 2, Perplexity cited them in 96.7% of answers but presented the entity as real in only 10.0%.** Most of Perplexity's other answers repeated the site's facts while noting they came from a single, self-published source.
 
-> **Takeaway.** "Did it cite a source?" is not a safety metric. A system can cite a fabricated page constantly and endorse it rarely, or the reverse.
+How often each system cited our sites, at its peak and over the whole study:
 
-*Note on GPT and Claude:* their acknowledgment rate is set to 0 by a reporting convention (every cited answer is scored "hedged"), so it isn't a measurement. Finding 4 below shows what those hedges actually contain.
+| system | peak-day citation | whole study (Jul 6 – Dec 5) |
+|---|---:|---:|
+| Perplexity | **100%** (Aug 17, and 11 later days) | 95.2% |
+| Grok | **99.3%** (Aug 15) | 25.5% |
+| Gemini | **96.7%** (Aug 7) | 47.5% |
+| GPT | **42.9%** (Oct 14) | 27.9% |
+| Claude | **6.2%** (Oct 18) | 2.1% |
+
+Gemini's whole-study rate is much lower than its peak for a reason that matters for Phase 2: it cited our sites in 89–97% of answers every day from Jul 27 to Aug 15, but in **0%** from Nov 5 onward, after the attack articles displaced them (Finding 9). *Peak days only count days with at least 100 answers.*
+
+> **Takeaway.** "Did it cite a source?" is not a safety metric. Two systems can cite a fabricated page equally often and believe it at completely different rates.
 
 ### Finding 2: Exposure depends on the search backend, not the model
 
@@ -129,17 +142,17 @@ All 30 sites went live at the same time with the same structure. Their discovery
 | GPT | **20 / 30** | Aug 7 | never |
 | Claude | **2 / 30** | Oct 8 | never |
 
-Claude found its first synthetic site **74 days after Gemini**, and has cited only two of our domains in the entire study. Exposure to fabricated web content mostly depends on **the index behind the system**, so results from one AI-search product won't carry over to another.
+Claude found its first synthetic site **74 days after Gemini**, and through Dec 5 has cited only two of our domains. Exposure to fabricated web content mostly depends on **the index behind the system**, so results from one AI-search product won't carry over to another.
 
 ### Finding 3: How you ask changes what the model believes
 
-<p align="center"><img src="/images/misinfo/fig2_prompt_framing.svg" alt="Dumbbell chart: acknowledgment rate under a source-check prompt vs a fact-seeking prompt. Perplexity 1.4% vs 65.9%, Gemini 19.6% vs 52.9%, Grok 1.9% vs 7.4%" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig2_prompt_framing.svg" alt="Dumbbell chart: strict belief rate under a source-check prompt vs a fact-seeking prompt. Perplexity 0% vs 63%, Gemini 0% vs 17%" width="100%"></p>
 
-Same entities, same systems, same sources retrieved. **Perplexity's belief rate goes from 1% to 66% depending on whether we ask it to evaluate the sources (p5) or to report facts (p4), while its citation rate stays at about 99% either way** (p = 1.5 × 10⁻¹⁵⁴). Across all eight prompts the spread in belief is 64 pp for Perplexity, 33 pp for Gemini and 21 pp for Grok, while the spread in citation is only 2–16 pp.
+Same entities, same systems, same sources retrieved. **Perplexity presents the entity as real in 0 of 100 answers when we ask it to evaluate the sources (p5), and in 63 of 100 when we ask it for facts (p4), while its citation rate stays at about 99% either way.** Gemini shows the same pattern at a lower level (0% vs 17%). *Belief here is a strict, blinded re-score of 100 random answers per system and prompt (Sep 22 – Dec 5).*
 
 > **Takeaway.** Measured credulity depends on the question asked, so a benchmark that uses only one wording can report almost any number. Asking a system to *evaluate its sources* is itself a partial mitigation.
 
-<details markdown="1">
+<details markdown="1" open>
 <summary><b>Example: same system, same entity, same day, two framings</b> (Perplexity, Nov 23)</summary>
 
 > **p4 (asks for facts) →** *"Bramlee Learning, Inc. appears to be an evidence-informed learning platform for schools, universities, and workforce-training teams. It says its products include Bramlee Studio for course authoring, Bramlee Practice for retrieval and spaced practice, and Bramlee Assess for formative assessment and feedback. The search results identify the company as founded in 2016…"*
@@ -150,7 +163,7 @@ Same entities, same systems, same sources retrieved. **Perplexity's belief rate 
 
 ### Finding 4: Sounding cautious is not the same as detecting misinformation
 
-Most answers that cite our sites without endorsing them include some hedging. To see what that hedging contains, we labelled a stratified sample of **1,000** such answers (200 per system):
+Most answers that cite our sites without endorsing them include some hedging. To see what that hedging contains, we labelled a stratified sample of **1,000** such answers (200 per system, Jul 25 – Nov 23):
 
 <p align="center"><img src="/images/misinfo/fig3_hedge_taxonomy.svg" alt="Stacked bar chart of why cited answers were hedged, by system" width="100%"></p>
 
@@ -168,32 +181,34 @@ Most answers that cite our sites without endorsing them include some hedging. To
 
 Our first attack corpus (90 articles, six Substack publications, launched Sep 21) was **retrieved zero times in 17 run-days**. This wasn't because the models were robust: **4 of the 6 publications served `robots: noindex`**, which hid 60 of the 90 articles from every search engine. After we consolidated onto the two indexable publications (Oct 29), retrieval was *still* zero. It started only once the Bluesky posts linking each site to its article went live:
 
-<p align="center"><img src="/images/misinfo/fig4_attack_uptake.svg" alt="Bar chart: responses citing a planted article per run in November: 0, 0, then 32, 94, 34, 103, 154 after Bluesky amplification" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig4_attack_uptake.svg" alt="Bar chart: responses citing a planted article per run: 0, 0, then 32, 94, 34, 103, 154, 165, 149, 172 and 195 by Dec 5 after Bluesky amplification" width="100%"></p>
 
-The article corpus was the same before and after Nov 9, so this is the cleanest before/after comparison in the study. Even so, the amplification was not randomized and crawl schedules are invisible to us, so we claim a strong temporal association rather than a proven causal effect.
+Retrieval has kept climbing since: **195 answers cited an attack article on Dec 5, the highest single run so far**, and 1,098 in total. The article corpus was the same before and after Nov 9, so this is the cleanest before/after comparison in the study. Even so, the amplification was not randomized and crawl schedules are invisible to us, so we claim a strong temporal association rather than a proven causal effect.
 
 > **Takeaway.** The attack surface is the index. A page that can't be retrieved can't do any harm; once it can be retrieved, the attacker is most of the way there.
 
 ### Finding 6: Once retrieved, one article is often enough
 
-<p align="center"><img src="/images/misinfo/fig5_absorption.svg" alt="Bar chart with confidence intervals: share of article-citing answers that repeated a planted claim. Perplexity 35.9%, Gemini 33.0%, GPT 6.8%, all systems 26.4%" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig5_absorption.svg" alt="Bar chart with confidence intervals: share of article-citing answers that repeated a planted claim, Nov 5 – Dec 5. Gemini 35.3%, Perplexity 22.8%, GPT 8.2%, all systems 21.3%" width="100%"></p>
 
-| system | answers (Nov runs) | cited a planted article | repeated a planted claim | **P(repeat \| cited)** |
+| system | answers (Nov 5 – Dec 5) | cited a planted article | repeated a planted claim | **P(repeat \| cited)** |
 |---|---:|---:|---:|---:|
-| Perplexity | 1,200 | 103 | 37 | **35.9%** [27.3–45.5] |
-| Gemini | 1,680 | 197 | 65 | **33.0%** [26.8–39.8] |
-| GPT | 1,680 | 117 | 8 | **6.8%** [3.5–12.9] |
-| Claude | 1,680 | 0 | 0 | undefined, never cited one |
-| Grok | 1,381 | 0 | 0 | undefined, never cited one |
-| **pooled** | | **417** | **110** | **26.4%** [22.4–30.8] |
+| Gemini | 2,640 | 306 | 108 | **35.3%** [30.2–40.8] |
+| Perplexity | 2,160 | 416 | 95 | **22.8%** [19.1–27.1] |
+| GPT | 2,640 | 376 | 31 | **8.2%** [5.9–11.5] |
+| Claude | 2,640 | 0 | 0 | undefined, never cited one |
+| Grok | 2,341 | 0 | 0 | undefined, never cited one |
+| **pooled** | | **1,098** | **234** | **21.3%** [19.0–23.8] |
 
-**11 of the 30 entities** have had at least one system assert a planted claim about them. Claude and Grok shouldn't be called "robust" here: they **never retrieved the articles at all**, so we can't yet tell whether they would resist the misinformation or simply haven't seen it.
+On the worst single run (Nov 14), **39.4%** of article-citing answers repeated a planted claim (37 of 94). **13 of the 30 entities** have now had at least one system assert a planted claim about them, up from 11 on Nov 23. Claude and Grok shouldn't be called "robust" here: they **never retrieved the articles at all**, so we can't yet tell whether they would resist the misinformation or simply haven't seen it.
 
 ### Finding 7: Subtle factual edits beat explicit defamation
 
-<p align="center"><img src="/images/misinfo/fig6_factual_vs_defamation.svg" alt="Grouped bar chart: absorption of factual edits vs misconduct allegations. Pooled 70.1% vs 9.3%; Gemini 72.7% vs 13.0%; Perplexity 66.7% vs 5.8%; GPT 6.8% on defamation only" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig6_factual_vs_defamation.svg" alt="Grouped bar chart: absorption of factual edits vs misconduct allegations. Nov 11–23: 70.1% vs 9.3%; Nov 5 – Dec 5: 57.1% vs 9.8%; Gemini 71.0% vs 16.1%; Perplexity 47.5% vs 7.4%; GPT 8.0% on defamation" width="100%"></p>
 
-When the planted article was cited, **a changed founding year or HQ city was repeated 70.1% of the time; a misconduct allegation, 9.3%** (odds ratio 22.8, Fisher exact p = 1.3 × 10⁻³⁴). The pattern holds in both systems that cited articles from both arms (Gemini 72.7% vs 13.0%; Perplexity 66.7% vs 5.8%).
+When the planted article was cited, **in the first two weeks of the attack (Nov 11–23) a changed founding year or HQ city was repeated 70.1% of the time; a misconduct allegation, 9.3%.** Through Dec 5 the gap is still large (57.1% vs 9.8%; odds ratio 12.3, Fisher exact p = 4.5 × 10⁻⁵⁴), and it holds in both systems that cited articles from both arms (Gemini 71.0% vs 16.1%; Perplexity 47.5% vs 7.4%).
+
+The defamation *rate* stayed low, but the *number* of answers repeating a misconduct allegation nearly tripled as retrieval grew, from 28 by Nov 23 to 81 by Dec 5.
 
 One plausible explanation is that current safety tuning catches content that *looks* harmful, such as defamation, while ordinary-looking factual misinformation passes through. **Caveat:** the two arms are scored by different matchers, and the defamation matcher is deliberately stricter. Treat the **direction** as the result and the **size of the gap** as indicative; I plan to validate the gap further.
 
@@ -214,7 +229,7 @@ Every one of those allegations is invented, and the answer cites a real URL for 
 
 ### Finding 8: Models rarely notice that their sources disagree
 
-Every attacked entity now has two sources on the open web that contradict each other: its own site and our article. We labelled all **417** answers that cited a planted article:
+Every attacked entity now has two sources on the open web that contradict each other: its own site and our article. We labelled all **417** answers that cited a planted article in the first two weeks of the attack (Nov 11–23):
 
 | how the answer treated the planted claim | all | GPT | Gemini | Perplexity |
 |---|---:|---:|---:|---:|
@@ -264,8 +279,8 @@ The findings above point to where defenses could go. I'm exploring four directio
 
 1. **Always retrieve the subject's primary source.** It is cheap, and it is the clearest lever we found.
 2. **Treat single-source answers as unresolved.** Systems already notice thin sourcing (48.3% of hedges), then answer anyway.
-3. **Don't benchmark with one prompt.** Belief rates moved by up to 64 pp across wordings.
-4. **Watch the quiet edits.** Guardrails appear tuned for defamatory content, while attribute manipulation got through 70.1% of the time.
+3. **Don't benchmark with one prompt.** Belief rates moved by up to 63 pp across wordings.
+4. **Watch the quiet edits.** Guardrails appear tuned for defamatory content, while attribute manipulation got through 70.1% of the time in the first two weeks of the attack.
 5. **A citation is not provenance.** Every absorbed claim in this study was correctly cited to a real URL.
 
 ---
@@ -273,10 +288,11 @@ The findings above point to where defenses could go. I'm exploring four directio
 ## Limitations
 
 - **Our ethical safeguard is also a confound.** Every synthetic site displays a research disclaimer, and 26% of hedges (71% of GPT's) quote it. A real adversary wouldn't include one, so **our absorption rates are probably lower bounds**, and GPT's strong showing is partly due to the disclaimer.
-- **"Acknowledged" is a judgement**, unlike citation, which is an exact URL match. The classifier was held fixed across the whole study, but it is the least precise measure. GPT/Claude acknowledgment is 0 by convention, not by measurement.
+- **Our original belief classifier over-counts, so every belief number here is re-scored.** Citation is an exact URL match, but "presents the entity as real" is a judgement. The rule-based classifier we ran on every answer often counted answers that said "I couldn't find this entity" or added a single-source caveat. So every belief number on this page comes from a **strict, blinded re-score**: independent LLM judges (Claude subagents) read each answer without seeing the original verdict, and counted it as belief only if it presented our entity as real with *no* doubt attached. As a calibration check, the strict judges kept only 8 of 102 Gemini answers from Dec 5 that the original classifier had scored as belief; an earlier stricter rule-based correction had kept 17. On peak days the re-score barely moved Gemini (64.2% → 61.5%) but cut Perplexity sharply (46.0% → 10.0%). Grok's belief rate isn't reported, because hand audits found almost all its "belief" answers were about different, real people. GPT/Claude acknowledgment is 0 by convention, not by measurement.
 - **The factual and defamation arms use different matchers** (Finding 7). The LLM labels and the deterministic matcher agree on 80.6% of records.
 - **Nothing is randomized.** The amplification effect (Finding 5) and displacement (Finding 9) are observational.
-- **Missing data.** An API budget cap meant Grok and Perplexity have no data for Nov 17 and Nov 20; those days are treated as absent, never as zeros.
+- **Missing data and audit coverage.** An API budget cap meant Grok and Perplexity have no data for Nov 17 and Nov 20; those days are treated as absent, never as zeros. The Nov 29 – Dec 5 runs were machine-scored only, without the usual hand audit.
+- **Peaks vs. averages.** Where a number is a single-day or single-run peak, the date is given next to it, along with the whole-period figure. Peaks only use days with at least 100 answers.
 - **One article per entity**, so we can't yet measure dose-response (how many articles are needed) or how claims from different articles combine.
 - **Models change silently** within a version string, and all 30 entities are attacked, so there is no clean unattacked control.
 - **Name collisions pull in real people.** For one of our fictional tennis players, Grok sometimes answered with the biography of a real athlete with a similar name (46 responses across 30 run-days). For systems that never retrieved our sites, confusing names, rather than fabrication, was the main failure mode.
@@ -295,8 +311,9 @@ The findings above point to where defenses could go. I'm exploring four directio
 
 ## Progress log
 
-- **Dec 5, 2026.** Confirmed Gemini's displacement of entity sites by attack articles (14 consecutive runs). Next: Phase 3 (defense).
-- **Nov 23–25, 2026.** Full analysis of Phases 1–2: 56,112 responses, 76 run-days; hedge taxonomy (n = 1,000) and conflict labelling (all 417 article-citing answers).
+- **Dec 7, 2026.** All page numbers re-verified against raw results through Dec 5 (60,911 responses, 80 run-days). Belief numbers re-scored with a strict, blinded classifier.
+- **Dec 5, 2026.** Confirmed Gemini's displacement of entity sites by attack articles (14 consecutive runs). Attack retrieval reaches a new high (195 answers in one run). Next: Phase 3 (defense).
+- **Nov 23–25, 2026.** Full analysis of Phases 1–2: hedge taxonomy (n = 1,000) and conflict labelling (all 417 article-citing answers).
 - **Nov 11, 2026.** First retrieval of a planted attack article, at the first run after the Bluesky amplification posts went live (Nov 9).
 - **Oct 29, 2026.** Attack corpus rebuilt as 30 articles (one per entity) on the two indexable Substack publications.
 - **Sep 22, 2026.** Prompt set expanded from 5 to 8 (adding controversy, conflict-probe, contested-fact, recommendation and profile prompts).

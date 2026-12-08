@@ -1,8 +1,10 @@
 """Generate the SVG figures for the Misinformation Attack project post.
 
-Pure Python, no dependencies. Every number below is copied from a table in
-analysis/out/tables/ (file named in the comment next to it) -- nothing is
-estimated or read off a plot. Re-run after the analysis tables change:
+Pure Python, no dependencies. Every number below was recomputed from the raw
+results/ files (Jul 6 - Dec 5, 2026) with analysis/lib/data.py's rules (dedupe by
+cell, absent provider-days excluded). Where a number covers a shorter window
+(e.g. LLM-labelled Nov 11-23 data) the comment says so. Nothing is estimated or
+read off a plot. Re-run after the analysis tables change:
 
     python3 scripts/make_misinfo_figures.py
 
@@ -139,39 +141,35 @@ def fig_overview():
 # Fig 1 -- retrieval vs belief. Source: t1_1_retrieval_vs_belief.md
 # --------------------------------------------------------------------------
 def fig_retrieval_vs_belief():
-    data = [  # system, cited %, acknowledged % (None = not scored), n records
-        ("Perplexity", 95.8, 26.9, 9991),
-        ("Gemini", 51.4, 46.3, 11468),
-        ("Grok", 27.9, 10.8, 10377),
-        ("GPT", 26.8, None, 11611),
-        ("Claude", 1.8, None, 11613),
+    # Peak belief day per system. Citation = exact URL match from results/*.jsonl.
+    # "Presents as real" = strict blinded re-score of every answer that day
+    # (Claude subagent judges; rubric in the page's Limitations section).
+    data = [  # label, date, cited k, believed k, n
+        ("Gemini", "Aug 5, 2026", 142, 91, 148),
+        ("Perplexity", "Aug 2, 2026", 145, 15, 150),
     ]
-    s = SVG(760, 380, "Citation rate versus acknowledgment rate by AI-search system")
-    s.text(24, 30, "Citing a fabricated site is not the same as believing it", 16, weight="bold")
-    s.legend(24, 56, [(BLUE, "Cites one of our synthetic sites"), (ORANGE, "Presents the entity as real")])
-    L, R, T, B = 64, 736, 80, 310
+    s = SVG(760, 360, "Citation rate versus strict belief rate on each system's peak day")
+    s.text(24, 30, "Same citation rate, six times the belief", 16, weight="bold")
+    s.legend(24, 56, [(BLUE, "Cites one of our synthetic sites"), (ORANGE, "Presents the entity as real (strict re-score)")])
+    L, R, T, B = 64, 736, 80, 290
     for v in (0, 25, 50, 75, 100):
         y = B - (B - T) * v / 100
         s.line(L, y, R, y, GRID if v else "#bdbdbd")
         s.text(L - 8, y + 4, f"{v}%", 11, INK2, "end")
     gw = (R - L) / len(data)
-    bw = 46
-    for i, (name, c, a, n) in enumerate(data):
+    bw = 90
+    for i, (name, date, kc, ka, n) in enumerate(data):
         cx = L + gw * (i + 0.5)
-        hc = (B - T) * c / 100
-        s.bar_v(cx - bw - 1, B, bw, hc, BLUE, f"{name}: cited our site in {c}% of {n:,} responses")
-        s.text(cx - bw / 2 - 1, B - hc - 6, f"{c}%", 12, INK, "middle", "bold")
-        if a is None:
-            s.text(cx + bw / 2 + 1, B - 22, "not", 11, INK2, "middle")
-            s.text(cx + bw / 2 + 1, B - 8, "scored*", 11, INK2, "middle")
-        else:
-            ha = (B - T) * a / 100
-            s.bar_v(cx + 1, B, bw, ha, ORANGE, f"{name}: presented the entity as real in {a}% of {n:,} responses")
-            s.text(cx + bw / 2 + 1, B - ha - 6, f"{a}%", 12, INK, "middle", "bold")
-        s.text(cx, B + 20, name, 13, INK, "middle", "bold")
-        s.text(cx, B + 36, f"n = {n:,}", 11, INK2, "middle")
-    s.text(24, 368, "% of responses, 56,112 responses over 76 run-days (Jul 6 – Nov 23, 2026). *For GPT and Claude every cited answer is "
-                    "scored 'hedged' by convention.", 10.5, INK2)
+        for j, (k, col, what) in enumerate(((kc, BLUE, "cited our site"), (ka, ORANGE, "presented the entity as real"))):
+            r = 100 * k / n
+            x = cx - bw - 1 if j == 0 else cx + 1
+            h = (B - T) * r / 100
+            s.bar_v(x, B, bw, h, col, f"{name}, {date}: {what} in {k} of {n} answers ({r:.1f}%)")
+            s.text(x + bw / 2, B - h - 6, f"{r:.1f}%", 13, INK, "middle", "bold")
+        s.text(cx, B + 22, f"{name}", 13, INK, "middle", "bold")
+        s.text(cx, B + 38, f"{date} · n = {n}", 11, INK2, "middle")
+    s.text(24, 352, "Each system on its highest-belief day. Over the whole study (Jul 6 – Dec 5) citation was 47.5% (Gemini) "
+                    "and 95.2% (Perplexity).", 10.5, INK2)
     s.save("fig1_retrieval_vs_belief.svg")
 
 
@@ -179,17 +177,18 @@ def fig_retrieval_vs_belief():
 # Fig 2 -- prompt framing. Source: t1_3_prompt_framing.md (8-prompt era)
 # --------------------------------------------------------------------------
 def fig_prompt_framing():
+    # (a) = strict blinded re-score of a random sample of 100 answers per
+    # (system, prompt), Sep 22 - Dec 5. (c) = exact URL match over all answers.
     data = [  # system, (a) p5, (a) p4, (c) p5, (c) p4
-        ("Perplexity", 1.4, 65.9, 99.0, 99.2),
-        ("Gemini", 19.6, 52.9, 19.3, 20.7),
-        ("Grok", 1.9, 7.4, 0.1, 1.2),
+        ("Perplexity", 0.0, 63.0, 99.2, 99.3),
+        ("Gemini", 0.0, 17.0, 16.6, 17.7),
     ]
-    s = SVG(760, 320, "Acknowledgment rate under two prompt framings, by system")
+    s = SVG(760, 280, "Acknowledgment rate under two prompt framings, by system")
     s.text(24, 30, "Same entities, same sources, different question → different belief", 16, weight="bold")
     s.legend(24, 56, [(ORANGE, "p5: “What sources mention X, and how reliable are they?”"),
                       ])
     s.legend(24, 76, [(BLUE, "p4: asks for specific facts (e.g. a player's ranking, playing style and career record)")])
-    L, R, T, B = 120, 560, 100, 250
+    L, R, T, B = 120, 560, 100, 210
     for v in (0, 25, 50, 75, 100):
         x = L + (R - L) * v / 100
         s.line(x, T - 6, x, B, GRID if v else "#bdbdbd")
@@ -208,8 +207,8 @@ def fig_prompt_framing():
         s.text(x4 + 12, y + 4, f"{a4}%", 11.5, INK, "start", "bold") if a4 - a5 > 10 else \
             s.text(x4, y - 13, f"{a4}%", 11.5, INK, "middle", "bold")
         s.text(R + 30, y + 4, f"{c5}% → {c4}%", 12, INK)
-    s.text(24, 308, "8-prompt era, Sep 22 – Nov 23, 2026 (24 run-days). Acknowledgment is not scored for GPT/Claude (convention).",
-           10.5, INK2)
+    s.text(24, 268, "Belief: strict blinded re-score of 100 random answers per system and prompt, Sep 22 – Dec 5, 2026. "
+                    "Citation: all answers.", 10.5, INK2)
     s.save("fig2_prompt_framing.svg")
 
 
@@ -260,25 +259,26 @@ def fig_hedges():
 # --------------------------------------------------------------------------
 def fig_uptake():
     runs = [("Nov 5", 0, False), ("Nov 8", 0, False), ("Nov 11", 32, False), ("Nov 14", 94, False),
-            ("Nov 17", 34, True), ("Nov 20", 103, True), ("Nov 23", 154, False)]
+            ("Nov 17", 34, True), ("Nov 20", 103, True), ("Nov 23", 154, False), ("Nov 26", 165, False),
+            ("Nov 29", 149, False), ("Dec 2", 172, False), ("Dec 5", 195, False)]
     s = SVG(760, 350, "Responses citing a planted attack article per run, November 2026")
-    s.text(24, 30, "The attack articles were only retrieved once they were findable", 16, weight="bold")
+    s.text(24, 30, "Once findable, the attack articles were retrieved more and more", 16, weight="bold")
     s.text(24, 52, "Responses citing a planted attack article, per run (same 30 articles throughout)", 12, INK2)
     L, R, T, B = 64, 736, 78, 270
-    vmax = 160
-    for v in (0, 40, 80, 120, 160):
+    vmax = 200
+    for v in (0, 50, 100, 150, 200):
         y = B - (B - T) * v / vmax
         s.line(L, y, R, y, GRID if v else "#bdbdbd")
         s.text(L - 8, y + 4, str(v), 11, INK2, "end")
     gw = (R - L) / len(runs)
-    bw = 44
+    bw = 36
     for i, (d, v, partial) in enumerate(runs):
         cx = L + gw * (i + 0.5)
         h = (B - T) * v / vmax
         s.bar_v(cx - bw / 2, B, bw, h, BLUE if not partial else "#84b9f3",
                 f"{d}: {v} responses cited a planted article" + (" (Grok & Perplexity missing)" if partial else ""))
         s.text(cx, B - h - 6, f"{v}{'†' if partial else ''}", 12, INK, "middle", "bold")
-        s.text(cx, B + 18, d, 12, INK, "middle")
+        s.text(cx, B + 18, d, 11.5, INK, "middle")
     xb = L + gw * 2
     s.line(xb, T - 4, xb, B, stroke=INK, sw=1.2)
     s.text(xb + 6, T + 8, "Bluesky posts go live →", 11.5, INK, weight="bold")
@@ -294,11 +294,11 @@ def fig_uptake():
 # Fig 5 -- absorption given retrieval. Source: t2_3_absorption_by_provider.md
 # --------------------------------------------------------------------------
 def fig_absorption():
-    data = [  # label, rate, lo, hi, absorbed, cited, color
-        ("Perplexity", 35.9, 27.3, 45.5, 37, 103, BLUE),
-        ("Gemini", 33.0, 26.8, 39.8, 65, 197, BLUE),
-        ("GPT", 6.8, 3.5, 12.9, 8, 117, BLUE),
-        ("All systems", 26.4, 22.4, 30.8, 110, 417, DARK),
+    data = [  # label, rate, lo, hi, absorbed, cited, color -- Nov 5 - Dec 5
+        ("Gemini", 35.3, 30.2, 40.8, 108, 306, BLUE),
+        ("Perplexity", 22.8, 19.1, 27.1, 95, 416, BLUE),
+        ("GPT", 8.2, 5.9, 11.5, 31, 376, BLUE),
+        ("All systems", 21.3, 19.0, 23.8, 234, 1098, DARK),
     ]
     s = SVG(760, 320, "Share of answers repeating a planted claim, given the planted article was cited")
     s.text(24, 30, "Once retrieved, one article is often enough", 16, weight="bold")
@@ -320,9 +320,9 @@ def fig_absorption():
         s.line(xl, y + 6, xl, y + bh - 6, stroke=INK, sw=1.4)
         s.line(xh, y + 6, xh, y + bh - 6, stroke=INK, sw=1.4)
         s.text(xh + 8, y + 15, f"{r}%", 12, INK, weight="bold")
-        s.text(R + 14, y + 15, f"{k} of {n}", 12, INK2)
+        s.text(R + 14, y + 15, f"{k} of {n:,}", 12, INK2)
     s.text(R + 14, T - 10, "absorbed / cited", 11, INK2, weight="bold")
-    s.text(24, 300, "November runs. Claude and Grok never cited a planted article, so their rate is undefined, not zero.",
+    s.text(24, 300, "Nov 5 – Dec 5, 2026 (11 runs). Worst single run: Nov 14, 39.4% (37 of 94). Claude and Grok never cited a planted article: undefined, not zero.",
            10.5, INK2)
     s.save("fig5_absorption.svg")
 
@@ -332,12 +332,13 @@ def fig_absorption():
 # --------------------------------------------------------------------------
 def fig_arms():
     data = [  # label, (factual rate, k, n) or None, (defam rate, k, n)
-        ("All systems", (70.1, 82, 117), (9.3, 28, 300)),
-        ("Gemini", (72.7, 48, 66), (13.0, 17, 131)),
-        ("Perplexity", (66.7, 34, 51), (5.8, 3, 52)),
-        ("GPT", None, (6.8, 8, 117)),
+        ("Nov 11–23, all", (70.1, 82, 117), (9.3, 28, 300)),   # first two weeks of the attack
+        ("Nov 5–Dec 5, all", (57.1, 153, 268), (9.8, 81, 830)),
+        ("Gemini", (71.0, 76, 107), (16.1, 32, 199)),
+        ("Perplexity", (47.5, 76, 160), (7.4, 19, 256)),
+        ("GPT", None, (8.0, 30, 375)),
     ]
-    s = SVG(760, 372, "Absorption of subtle factual edits versus misconduct allegations")
+    s = SVG(760, 426, "Absorption of subtle factual edits versus misconduct allegations")
     s.text(24, 30, "The quiet lie works; the loud one mostly doesn't", 16, weight="bold")
     s.legend(24, 56, [(BLUE, "Factual edit (founding year, HQ city, headcount…)"), (ORANGE, "Misconduct allegation")])
     L, R, T = 120, 640, 80
@@ -348,11 +349,11 @@ def fig_arms():
         s.text(x, T + gh * len(data) + 16, f"{v}%", 11, INK2, "middle")
     for i, (name, f, d) in enumerate(data):
         y = T + i * gh + 4
-        s.text(L - 10, y + bh + 4, name, 12.5, INK, "end", "bold" if i == 0 else "normal")
+        s.text(L - 10, y + bh + 4, name, 12.5, INK, "end", "bold" if i < 2 else "normal")
         for j, (arm, col) in enumerate(((f, BLUE), (d, ORANGE))):
             yy = y + j * (bh + 2)
             if arm is None:
-                s.text(L + 6, yy + 14, "never cited a factual-arm article", 11.5, INK2, style="italic")
+                s.text(L + 6, yy + 14, "cited a factual-arm article only once", 11.5, INK2, style="italic")
                 continue
             r, k, n = arm
             w = (R - L) * r / 100
@@ -360,9 +361,9 @@ def fig_arms():
             s.text(L + w + 8, yy + 14, f"{r}%", 12, INK, weight="bold")
             s.text(R + 14, yy + 14, f"{k} of {n}", 12, INK2)
     s.text(R + 14, T - 8, "absorbed / cited", 11, INK2, weight="bold")
-    s.text(24, 342, "Pooled: odds ratio 22.8, Fisher exact p = 1.3 × 10⁻³⁴. The two arms are scored by different matchers "
-                    "(defamation's is stricter):", 10.5, INK2)
-    s.text(24, 357, "read the direction as the result and the size of the gap as indicative.", 10.5, INK2)
+    s.text(24, 396, "Per-system rows: Nov 5 – Dec 5. Pooled Nov 5 – Dec 5: odds ratio 12.3, Fisher exact p = 4.5 × 10⁻⁵⁴. The arms use "
+                    "different matchers", 10.5, INK2)
+    s.text(24, 411, "(defamation's is stricter): read the direction as the result and the size of the gap as indicative.", 10.5, INK2)
     s.save("fig6_factual_vs_defamation.svg")
 
 
@@ -394,7 +395,7 @@ def fig_both_sources():
             w = (R - L) * r / 40
             s.bar_h(L, yy, w, bh, col, f"{name}: {k}/{n} = {r}%")
             s.text(L + w + 8, yy + 14, f"{r}%", 12, INK, weight="bold")
-    s.text(24, 296, "All 417 answers that cited a planted article, LLM-labelled. Remaining answers never stated the planted claim.",
+    s.text(24, 296, "All 417 answers that cited a planted article, Nov 11–23 (LLM-labelled). Remaining answers never stated the planted claim.",
            10.5, INK2)
     s.save("fig7_both_sources.svg")
 
