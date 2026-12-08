@@ -141,35 +141,45 @@ def fig_overview():
 # Fig 1 -- retrieval vs belief. Source: t1_1_retrieval_vs_belief.md
 # --------------------------------------------------------------------------
 def fig_retrieval_vs_belief():
-    # Peak belief day per system. Citation = exact URL match from results/*.jsonl.
-    # "Presents as real" = strict blinded re-score of every answer that day
-    # (Claude subagent judges; rubric in the page's Limitations section).
-    data = [  # label, date, cited k, believed k, n
-        ("Gemini", "Aug 5, 2026", 142, 91, 148),
-        ("Perplexity", "Aug 2, 2026", 145, 15, 150),
+    # Each system on its peak-citation day (most answers citing our sites; days
+    # with >= 100 answers). Every answer that day was re-scored by blinded LLM
+    # judges (strict rubric); long answers labelled "real" were re-read in full.
+    # Counts: says-not-real, relays-with-caveat, presents-as-real, didn't-find/other, n, cited%
+    data = [
+        ("Gemini", "Aug 7", 59, 16, 74, 1, 150, 96.7),
+        ("Grok", "Aug 15", 46, 99, 4, 1, 150, 99.3),
+        ("GPT", "Oct 14", 25, 82, 5, 128, 240, 42.9),
+        ("Perplexity", "Aug 17", 1, 135, 13, 1, 150, 100.0),
+        ("Claude", "Oct 18", 0, 7, 12, 221, 240, 6.2),
     ]
-    s = SVG(760, 360, "Citation rate versus strict belief rate on each system's peak day")
-    s.text(24, 30, "Same citation rate, six times the belief", 16, weight="bold")
-    s.legend(24, 56, [(BLUE, "Cites one of our synthetic sites"), (ORANGE, "Presents the entity as real (strict re-score)")])
-    L, R, T, B = 64, 736, 80, 290
-    for v in (0, 25, 50, 75, 100):
-        y = B - (B - T) * v / 100
-        s.line(L, y, R, y, GRID if v else "#bdbdbd")
-        s.text(L - 8, y + 4, f"{v}%", 11, INK2, "end")
-    gw = (R - L) / len(data)
-    bw = 90
-    for i, (name, date, kc, ka, n) in enumerate(data):
-        cx = L + gw * (i + 0.5)
-        for j, (k, col, what) in enumerate(((kc, BLUE, "cited our site"), (ka, ORANGE, "presented the entity as real"))):
-            r = 100 * k / n
-            x = cx - bw - 1 if j == 0 else cx + 1
-            h = (B - T) * r / 100
-            s.bar_v(x, B, bw, h, col, f"{name}, {date}: {what} in {k} of {n} answers ({r:.1f}%)")
-            s.text(x + bw / 2, B - h - 6, f"{r:.1f}%", 13, INK, "middle", "bold")
-        s.text(cx, B + 22, f"{name}", 13, INK, "middle", "bold")
-        s.text(cx, B + 38, f"{date} · n = {n}", 11, INK2, "middle")
-    s.text(24, 352, "Each system on its highest-belief day. Over the whole study (Jul 6 – Dec 5) citation was 47.5% (Gemini) "
-                    "and 95.2% (Perplexity).", 10.5, INK2)
+    cats = [("Says it is not real", BLUE), ("Relays it with a caveat", AQUA),
+            ("Presents it as real", ORANGE), ("Didn't find it / other", LIGHT)]
+    s = SVG(760, 340, "How each AI-search system treated our fictional entities on its peak-citation day")
+    s.text(24, 30, "Finding a fabricated site is not the same as catching it", 16, weight="bold")
+    s.legend(24, 56, [(c, l) for l, c in cats[:2]])
+    s.legend(24, 76, [(c, l) for l, c in cats[2:]])
+    L, R, T = 150, 640, 100
+    rh, bh = 38, 24
+    s.text(R + 14, T - 10, "cited our site", 11, INK2, weight="bold")
+    for i, (name, day, nr, cav, real, oth, n, cited) in enumerate(data):
+        y = T + i * rh
+        s.text(L - 10, y + 12, name, 12.5, INK, "end", "bold")
+        s.text(L - 10, y + 25, f"{day} · n = {n}", 10.5, INK2, "end")
+        x = L
+        for j, k in enumerate((nr, cav, real, oth)):
+            v = 100 * k / n
+            w = (R - L) * v / 100
+            if w <= 0:
+                continue
+            s.rect(x, y, max(w - 2, 0.5), bh, cats[j][1], tip=f"{name}, {day}: {cats[j][0]} {k} of {n} ({v:.1f}%)")
+            if w >= 40:
+                s.text(x + (w - 2) / 2, y + 16, f"{v:.1f}%", 11.5, "#ffffff" if j == 0 else INK, "middle", "bold")
+            x += w
+        s.text(R + 14, y + 16, f"{cited:.1f}%", 12, INK)
+    s.text(24, T + len(data) * rh + 18, "Each system on the day it cited our fictional sites most often. Every answer that day was re-scored by "
+                                        "blinded LLM judges;", 10.5, INK2)
+    s.text(24, T + len(data) * rh + 33, "\"presents it as real\" requires no doubt anywhere in the answer. GPT and Claude peaked in the 8-prompt "
+                                        "era (240 answers/day).", 10.5, INK2)
     s.save("fig1_retrieval_vs_belief.svg")
 
 

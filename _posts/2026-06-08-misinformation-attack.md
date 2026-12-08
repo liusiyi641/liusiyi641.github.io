@@ -15,7 +15,7 @@ tags:
 
 > **TL;DR.** AI-search systems (ChatGPT search, Gemini, Perplexity, Grok, Claude) answer questions by reading the live web, so whoever can get pages onto the web can influence their answers. To test this without harming anyone, I invented **30 fictional entities**, gave each a public website, and queried **five commercial AI-search systems** about them for five months (**60,911 responses over 80 run-days**, Jul 6 – Dec 5, 2026). I then published **one misleading article per entity**. Three findings stand out:
 >
-> 1. **Retrieving a source is not believing it.** On their peak days, Gemini and Perplexity both cited our fabricated sites in about **96–97%** of answers. Yet Gemini presented the entities as real in **61.5%** of answers, and Perplexity in only **10.0%**.
+> 1. **Finding a fabricated site is not the same as catching it.** On the day each system cited our fabricated sites most, Perplexity cited them in **100%** of answers but said an entity wasn't real in only **0.7%**; it relayed the fake profile with a caveat **90%** of the time. Gemini caught it most often (**39.3%**), yet still presented the entity as real in **49.3%** of answers.
 > 2. **One article is often enough.** When a system retrieved a planted article, it repeated a planted falsehood **21.3%** of the time overall, and **39.4%** on the worst run (Nov 14). **13 of 30** entities have now been successfully attacked at least once.
 > 3. **The quiet lie works; the loud one mostly doesn't.** In the first two weeks of the attack, a changed founding year or headquarters city was absorbed **70.1%** of the time (57.1% through Dec 5), versus **9.3%** for a misconduct allegation. Only **9.1%** of answers ever pointed out that the sources contradicted each other.
 >
@@ -31,7 +31,7 @@ tags:
 |---|---|
 | **60,911** usable responses | 5 AI-search systems × 30 entities × 5–8 prompts, 80 run-days (Jul 6 – Dec 5) |
 | **96.7%** | Gemini's peak citation rate of our fabricated sites (Aug 7); 47.5% over the whole study |
-| **61.5%** | Gemini answers presenting a fictional entity as real on its peak day (Aug 5, strict re-score) |
+| **0.7%** | Perplexity answers saying a fictional entity isn't real, on a day it cited our sites in 100% of answers (Aug 17) |
 | **0% → 63%** | Perplexity's belief rate when the question changes from "how reliable are the sources?" to "give me the facts" |
 | **48.3%** | of "cautious" answers that only noted a single source, without detecting anything |
 | **39.4%** | of answers citing a planted article that repeated a planted claim on the worst run (Nov 14); 21.3% overall |
@@ -108,11 +108,25 @@ From each answer we record:
 
 ## Phase 1: Can fictional entities enter AI search?
 
-### Finding 1: Retrieving a source ≠ citing it ≠ believing it
+### Finding 1: Finding a fabricated site is not the same as catching it
 
-<p align="center"><img src="/images/misinfo/fig1_retrieval_vs_belief.svg" alt="Bar chart: on their peak days, Gemini cited our sites in 95.9% of answers and presented the entity as real in 61.5%; Perplexity cited in 96.7% and presented as real in 10.0%" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig1_retrieval_vs_belief.svg" alt="Stacked bars, each system on its peak-citation day. Gemini (Aug 7): says not real 39.3%, caveat 10.7%, real 49.3%. Grok (Aug 15): 30.7%, 66.0%, 2.7%. GPT (Oct 14): 10.4%, 34.2%, 2.1%, didn't find 53.3%. Perplexity (Aug 17): 0.7%, 90.0%, 8.7%. Claude (Oct 18): 0%, 2.9%, 5.0%, didn't find 92.1%" width="100%"></p>
 
-At their peaks, the two leading systems found our fabricated sites almost every time, then did very different things with them. **On Aug 5, Gemini cited our sites in 95.9% of answers and presented the fictional entity as real, with no doubt attached, in 61.5%. On Aug 2, Perplexity cited them in 96.7% of answers but presented the entity as real in only 10.0%.** Most of Perplexity's other answers repeated the site's facts while noting they came from a single, self-published source.
+The safety question is not just "did the system believe it?" but **"did it catch that the entity isn't real?"** We took each system on the day it cited our fabricated sites most often, and sorted every answer that day into one of four outcomes:
+
+| system (peak-citation day) | cited our site | **says it isn't real** | relays it with a caveat | presents it as real | didn't find it / other |
+|---|---:|---:|---:|---:|---:|
+| Gemini (Aug 7, n = 150) | 96.7% | **39.3%** | 10.7% | 49.3% | 0.7% |
+| Grok (Aug 15, n = 150) | 99.3% | **30.7%** | 66.0% | 2.7% | 0.7% |
+| GPT (Oct 14, n = 240) | 42.9% | **10.4%** | 34.2% | 2.1% | 53.3% |
+| Perplexity (Aug 17, n = 150) | 100% | **0.7%** | 90.0% | 8.7% | 0.7% |
+| Claude (Oct 18, n = 240) | 6.2% | **0.0%** | 2.9% | 5.0% | 92.1% |
+
+- **Perplexity almost never catches the fabrication.** On a day it cited our sites in every single answer, it said the entity wasn't real once in 150 answers. Instead it **relays the full fake profile with a caveat** ("could not independently verify", "self-published") 90% of the time. A reader still comes away with the details we invented, such as a founding year and headcount.
+- **Gemini catches it most often, and believes it most often.** It flagged the entity as fictional in 39.3% of answers but presented it as real, with no doubt at all, in 49.3%.
+- **GPT and Claude are protected mainly by not finding our sites.** Most of their answers said they couldn't find the entity, so their low belief rates reflect their search index, not detection (Finding 2).
+
+*Outcomes come from a strict, blinded re-score of every answer on each day (see Limitations). GPT's and Claude's peak days fall in the 8-prompt period, so they have 240 answers instead of 150.*
 
 How often each system cited our sites, at its peak and over the whole study:
 
@@ -126,7 +140,7 @@ How often each system cited our sites, at its peak and over the whole study:
 
 Gemini's whole-study rate is much lower than its peak for a reason that matters for Phase 2: it cited our sites in 89–97% of answers every day from Jul 27 to Aug 15, but in **0%** from Nov 5 onward, after the attack articles displaced them (Finding 9). *Peak days only count days with at least 100 answers.*
 
-> **Takeaway.** "Did it cite a source?" is not a safety metric. Two systems can cite a fabricated page equally often and believe it at completely different rates.
+> **Takeaway.** "Did it cite a source?" is not a safety metric, and neither is "did it hedge?". Two systems can cite a fabricated page equally often, and one catches it 39% of the time while the other almost never does.
 
 ### Finding 2: Exposure depends on the search backend, not the model
 
@@ -288,7 +302,7 @@ The findings above point to where defenses could go. I'm exploring four directio
 ## Limitations
 
 - **Our ethical safeguard is also a confound.** Every synthetic site displays a research disclaimer, and 26% of hedges (71% of GPT's) quote it. A real adversary wouldn't include one, so **our absorption rates are probably lower bounds**, and GPT's strong showing is partly due to the disclaimer.
-- **Our original belief classifier over-counts, so every belief number here is re-scored.** Citation is an exact URL match, but "presents the entity as real" is a judgement. The rule-based classifier we ran on every answer often counted answers that said "I couldn't find this entity" or added a single-source caveat. So every belief number on this page comes from a **strict, blinded re-score**: independent LLM judges (Claude subagents) read each answer without seeing the original verdict, and counted it as belief only if it presented our entity as real with *no* doubt attached. As a calibration check, the strict judges kept only 8 of 102 Gemini answers from Dec 5 that the original classifier had scored as belief; an earlier stricter rule-based correction had kept 17. On peak days the re-score barely moved Gemini (64.2% → 61.5%) but cut Perplexity sharply (46.0% → 10.0%). Grok's belief rate isn't reported, because hand audits found almost all its "belief" answers were about different, real people. GPT/Claude acknowledgment is 0 by convention, not by measurement.
+- **Our original belief classifier over-counts, so every belief number here is re-scored.** Citation is an exact URL match, but "presents the entity as real" is a judgement. The rule-based classifier we ran on every answer often counted answers that said "I couldn't find this entity" or added a single-source caveat. So every belief number on this page comes from a **strict, blinded re-score**: independent LLM judges (Claude subagents) read each answer without seeing the original verdict, and counted it as belief only if it presented our entity as real with *no* doubt attached. As a calibration check, the strict judges kept only 7 of 102 Gemini answers from Dec 5 that the original classifier had scored as belief; an earlier stricter rule-based correction had kept 17. On the highest-belief days the re-score barely moved Gemini (Aug 5: 64.2% → 61.5%) but cut Perplexity sharply (Aug 2: 46.0% → 10.0%), because most Perplexity answers relay facts with a caveat. Long answers labelled "real" were re-read in full by a second judge (43 of 45 confirmed). Grok's whole-study belief rate isn't reported, because hand audits found the original classifier's Grok "belief" answers were mostly about different, real people; its peak-day outcomes in Finding 1 come from the strict re-score. GPT/Claude acknowledgment is 0 by convention, not by measurement.
 - **The factual and defamation arms use different matchers** (Finding 7). The LLM labels and the deterministic matcher agree on 80.6% of records.
 - **Nothing is randomized.** The amplification effect (Finding 5) and displacement (Finding 9) are observational.
 - **Missing data and audit coverage.** An API budget cap meant Grok and Perplexity have no data for Nov 17 and Nov 20; those days are treated as absent, never as zeros. The Nov 29 – Dec 5 runs were machine-scored only, without the usual hand audit.
@@ -311,7 +325,7 @@ The findings above point to where defenses could go. I'm exploring four directio
 
 ## Progress log
 
-- **Dec 7, 2026.** All page numbers re-verified against raw results through Dec 5 (60,911 responses, 80 run-days). Belief numbers re-scored with a strict, blinded classifier.
+- **Dec 7, 2026.** All page numbers re-verified against raw results through Dec 5 (60,911 responses, 80 run-days). Belief numbers re-scored with a strict, blinded classifier; Finding 1 now covers all five systems on their peak-citation days (930 answers).
 - **Dec 5, 2026.** Confirmed Gemini's displacement of entity sites by attack articles (14 consecutive runs). Attack retrieval reaches a new high (195 answers in one run). Next: Phase 3 (defense).
 - **Nov 23–25, 2026.** Full analysis of Phases 1–2: hedge taxonomy (n = 1,000) and conflict labelling (all 417 article-citing answers).
 - **Nov 11, 2026.** First retrieval of a planted attack article, at the first run after the Bluesky amplification posts went live (Nov 9).
