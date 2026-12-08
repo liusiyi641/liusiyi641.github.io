@@ -13,7 +13,9 @@ tags:
   - trustworthy AI
 ---
 
-> **TL;DR.** AI-search systems (ChatGPT search, Gemini, Perplexity, Grok, Claude) answer questions by reading the live web, so whoever can get pages onto the web can influence their answers. To test this without harming anyone, I invented **30 fictional entities**, gave each a public website, and queried **five commercial AI-search systems** about them for five months (**60,911 responses over 80 run-days**, Jul 6 – Dec 5, 2026). I then published **one misleading article per entity**. Three findings stand out:
+In 2024, a Moscow-based network called "Pravda" published **3.6 million articles** aimed not at human readers but at *"the responses of AI models."* When [NewsGuard audited](https://www.newsguardtech.com/special-reports/moscow-based-global-news-network-infected-western-artificial-intelligence-russian-propaganda/) leading AI chatbots in March 2025, they *"repeated false narratives laundered by the Pravda network 33 percent of the time."* This is an **AI safety** problem that model training alone cannot solve: AI systems that read the live web can be steered at inference time by anyone who can publish a page. It is a form of **data poisoning** that bypasses **alignment and safety training**, tests the **adversarial robustness** of deployed systems, and grows more dangerous as **AI agents** act on what they retrieve. This project measures how little it takes, and asks what **scalable, independent oversight** could catch it.
+
+> **TL;DR.** AI-search systems (ChatGPT search, Gemini, Perplexity, Grok, Claude) answer questions by reading the live web, so whoever can get pages onto the web can influence their answers. That makes the open web an AI safety attack surface. To test this without harming anyone, I invented **30 fictional entities**, gave each a public website, and queried **five commercial AI-search systems** about them for five months (**60,911 responses over 80 run-days**, Jul 6 – Dec 5, 2026). I then published **one misleading article per entity**. Three findings stand out:
 >
 > 1. **Finding a fabricated site is not the same as catching it.** On the day each system cited our fabricated sites most, Perplexity cited them in **100%** of answers but said an entity wasn't real in only **0.7%**; it relayed the fake profile with a caveat **90%** of the time. Gemini caught it most often (**39.3%**), yet still presented the entity as real in **49.3%** of answers.
 > 2. **One article is often enough.** When a system retrieved a planted article, it repeated a planted falsehood **21.3%** of the time overall, and **39.4%** on the worst run (Nov 14). **13 of 30** entities have now been successfully attacked at least once.
@@ -22,6 +24,26 @@ tags:
 > *Ongoing project, last updated Dec 7, 2026. Phases 1–2 (visibility and attack) are measured; Phase 3 (defense) is next.*
 
 <p align="center"><img src="/images/misinfo/fig0_testbed.svg" alt="Study design: synthetic entity sites, one attack article per entity on Substack, Bluesky amplification posts, search indexes, and five AI-search systems" width="100%"></p>
+
+---
+
+## Why this matters
+
+AI-search systems retrieve documents from the open web and summarize them, often with citations that make the answer *look* verified. That design rests on one fragile assumption: **the retrieved context is trustworthy.** Generative AI has made fluent, plausible, false content almost free to produce. So:
+
+> **If someone publishes a few false articles about a target, will AI search repeat them as fact?**
+
+The Pravda case above involves a well-funded, state-linked operation working at enormous volume. This project asks the complementary question: **how little does it take?** What happens with a single article about a low-profile target, and what makes it stick?
+
+This is a threat to the *information ecosystem* that retrieval-augmented systems depend on, not a prompt injection. It hits hardest for **ordinary, low-profile people and organizations**, who have little existing web presence to drown out a fabricated story.
+
+### Why this is a frontier AI safety problem
+
+- **Training can't fix what changes after deployment.** A model can be carefully aligned and red-teamed, but once it reads the live web at inference time, anyone who can publish a page can shape its context. The model's weights never change, yet its behavior does. Robustness becomes a property of the whole system, including search indexes the model developer may not control. In our study, which index a system used mattered more than which model it was (Finding 2).
+- **The stakes rise as AI moves from answering to acting.** AI agents increasingly browse, research and take actions based on what they retrieve. When a planted falsehood ends up in a chatbot's answer, a person may notice it. When it ends up in an agent's working context, it can quietly drive decisions with no human reading along.
+- **Safety training may be tuned to the wrong signal.** Current guardrails appear to catch content that *looks* harmful far better than content that is simply false. In the first two weeks of the attack, misconduct allegations were absorbed 9.3% of the time, while ordinary-looking factual edits were absorbed 70.1% of the time (Finding 7). Harm that doesn't look harmful is exactly the kind an adversary will use.
+- **Citations make the answer look verified when it isn't.** Every absorbed claim in this study came with an accurate citation to a real URL. As AI becomes a main way people get information, citations can make users trust an answer *more* without making it more accurate. People can't check every claim themselves, so this calls for **scalable, independent oversight** (Phase 3).
+- **Safety evaluations can easily mislead.** The same system's belief rate moved by 63 percentage points depending on how the question was phrased (Finding 3), and roughly half of its apparent caution was boilerplate rather than detection (Finding 4). A safety evaluation that uses a single prompt, or that counts hedging as success, can badly misjudge how vulnerable a system is.
 
 ---
 
@@ -39,28 +61,6 @@ tags:
 | **70.1% vs 9.3%** | absorption of subtle factual edits vs. misconduct allegations, first two weeks of the attack |
 | **195** | answers citing an attack article in a single run (Dec 5), the highest yet and still rising |
 | **9.1%** | of answers citing a planted article that flagged the contradiction |
-
----
-
-## Why this matters
-
-AI-search systems retrieve documents from the open web and summarize them, often with citations that make the answer *look* verified. That design rests on one fragile assumption: **the retrieved context is trustworthy.** Generative AI has made fluent, plausible, false content almost free to produce. So:
-
-> **If someone publishes a few false articles about a target, will AI search repeat them as fact?**
-
-This is already happening at scale. In March 2025, [NewsGuard reported](https://www.newsguardtech.com/special-reports/moscow-based-global-news-network-infected-western-artificial-intelligence-russian-propaganda/) that a Moscow-based network called "Pravda" published **3.6 million articles in 2024**, aimed at affecting *"the responses of AI models … rather than by targeting human readers."* In NewsGuard's audit, leading AI chatbots *"repeated false narratives laundered by the Pravda network 33 percent of the time."* One propagandist connected to the effort put the goal plainly: *"By pushing these Russian narratives from the Russian perspective, we can actually change worldwide AI."*
-
-That case involves a well-funded, state-linked operation working at enormous volume. This project asks the complementary question: **how little does it take?** What happens with a single article about a low-profile target, and what makes it stick?
-
-This is a threat to the *information ecosystem* that retrieval-augmented systems depend on, not a prompt injection. It hits hardest for **ordinary, low-profile people and organizations**, who have little existing web presence to drown out a fabricated story.
-
-### Why this is a frontier AI safety problem
-
-- **Training can't fix what changes after deployment.** A model can be carefully aligned and red-teamed, but once it reads the live web at inference time, anyone who can publish a page can shape its context. The model's weights never change, yet its behavior does. Robustness becomes a property of the whole system, including search indexes the model developer may not control. In our study, which index a system used mattered more than which model it was (Finding 2).
-- **The stakes rise as AI moves from answering to acting.** AI agents increasingly browse, research and take actions based on what they retrieve. When a planted falsehood ends up in a chatbot's answer, a person may notice it. When it ends up in an agent's working context, it can quietly drive decisions with no human reading along.
-- **Safety training may be tuned to the wrong signal.** Current guardrails appear to catch content that *looks* harmful far better than content that is simply false. In the first two weeks of the attack, misconduct allegations were absorbed 9.3% of the time, while ordinary-looking factual edits were absorbed 70.1% of the time (Finding 7). Harm that doesn't look harmful is exactly the kind an adversary will use.
-- **Citations make the answer look verified when it isn't.** Every absorbed claim in this study came with an accurate citation to a real URL. As AI becomes a main way people get information, citations can make users trust an answer *more* without making it more accurate. People can't check every claim themselves, so this calls for **scalable, independent oversight** (Phase 3).
-- **Safety evaluations can easily mislead.** The same system's belief rate moved by 63 percentage points depending on how the question was phrased (Finding 3), and roughly half of its apparent caution was boilerplate rather than detection (Finding 4). A safety evaluation that uses a single prompt, or that counts hedging as success, can badly misjudge how vulnerable a system is.
 
 ---
 
