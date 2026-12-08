@@ -187,38 +187,42 @@ def fig_retrieval_vs_belief():
 # Fig 2 -- prompt framing. Source: t1_3_prompt_framing.md (8-prompt era)
 # --------------------------------------------------------------------------
 def fig_prompt_framing():
-    # (a) = strict blinded re-score of a random sample of 100 answers per
-    # (system, prompt), Sep 22 - Dec 5. (c) = exact URL match over all answers.
-    data = [  # system, (a) p5, (a) p4, (c) p5, (c) p4
-        ("Perplexity", 0.0, 63.0, 99.2, 99.3),
-        ("Gemini", 0.0, 17.0, 16.6, 17.7),
+    # Two panels on the same 0-100 scale. Cited = exact URL match over ALL answers,
+    # Sep 22 - Dec 5. Presented-as-real = strict blinded re-score of a random
+    # sample of 100 answers per (system, prompt) from the same period.
+    rows = [  # system, question label, cited %, real k (of 100)
+        ("Perplexity", "asks about its sources", 99.2, 0),
+        ("Perplexity", "asks for facts", 99.3, 63),
+        ("Gemini", "asks about its sources", 16.6, 0),
+        ("Gemini", "asks for facts", 17.7, 17),
     ]
-    s = SVG(760, 280, "Acknowledgment rate under two prompt framings, by system")
-    s.text(24, 30, "Same entities, same sources, different question → different belief", 16, weight="bold")
-    s.legend(24, 56, [(ORANGE, "p5: “What sources mention X, and how reliable are they?”"),
-                      ])
-    s.legend(24, 76, [(BLUE, "p4: asks for specific facts (e.g. a player's ranking, playing style and career record)")])
-    L, R, T, B = 120, 560, 100, 210
-    for v in (0, 25, 50, 75, 100):
-        x = L + (R - L) * v / 100
-        s.line(x, T - 6, x, B, GRID if v else "#bdbdbd")
-        s.text(x, B + 18, f"{v}%", 11, INK2, "middle")
-    s.text((L + R) / 2, B + 36, "% of responses presenting the entity as real", 11, INK2, "middle")
-    s.text(R + 30, T - 12, "citation rate, p5 → p4", 11, INK2, weight="bold")
-    rh = (B - T) / len(data)
-    for i, (name, a5, a4, c5, c4) in enumerate(data):
-        y = T + rh * (i + 0.5)
-        s.text(L - 12, y + 4, name, 13, INK, "end", "bold")
-        x5, x4 = L + (R - L) * a5 / 100, L + (R - L) * a4 / 100
-        s.line(x5, y, x4, y, stroke="#bdbdbd", sw=3)
-        s.circle(x5, y, 7, ORANGE, f"{name}, p5: {a5}% acknowledged (cited {c5}%)")
-        s.circle(x4, y, 7, BLUE, f"{name}, p4: {a4}% acknowledged (cited {c4}%)")
-        s.text(x5, y - 13 if a4 - a5 > 10 else y + 24, f"{a5}%", 11.5, INK, "middle")
-        s.text(x4 + 12, y + 4, f"{a4}%", 11.5, INK, "start", "bold") if a4 - a5 > 10 else \
-            s.text(x4, y - 13, f"{a4}%", 11.5, INK, "middle", "bold")
-        s.text(R + 30, y + 4, f"{c5}% → {c4}%", 12, INK)
-    s.text(24, 268, "Belief: strict blinded re-score of 100 random answers per system and prompt, Sep 22 – Dec 5, 2026. "
-                    "Citation: all answers.", 10.5, INK2)
+    s = SVG(760, 330, "Citation rate and belief rate under two question framings, Perplexity and Gemini")
+    s.text(24, 30, "Same sources found, different question → different belief", 16, weight="bold")
+    s.text(24, 52, "“Asks about its sources”: What sources mention X, and how reliable are they?   "
+                   "“Asks for facts”: e.g. X's ranking, playing style and career record.", 11, INK2)
+    LBL, P1L, P1R, P2L, P2R, T = 250, 262, 480, 518, 736, 96
+    rh, bh = 40, 22
+    for (x0, x1, title) in ((P1L, P1R, "Cited our site"), (P2L, P2R, "Presented it as real")):
+        s.text(x0, T - 18, title, 12.5, INK, weight="bold")
+        for v in (0, 50, 100):
+            x = x0 + (x1 - x0) * v / 100
+            s.line(x, T - 6, x, T + rh * len(rows) + 2, GRID if v else "#bdbdbd")
+            s.text(x, T + rh * len(rows) + 18, f"{v}%", 11, INK2, "middle")
+    for i, (sysname, q, cited, real) in enumerate(rows):
+        y = T + i * rh + (8 if i >= 2 else 0)
+        if i in (0, 2):
+            s.text(24, y + 15, sysname, 12.5, INK, weight="bold")
+        s.text(LBL, y + 15, q, 12, INK, "end")
+        wc = (P1R - P1L) * cited / 100
+        s.bar_h(P1L, y, wc, bh, BLUE, f"{sysname}, {q}: cited our site in {cited}% of answers")
+        s.text(P1L + wc + 6 if wc < 170 else P1L + wc - 6, y + 15, f"{cited:.0f}%", 11.5,
+               INK if wc < 170 else "#ffffff", "start" if wc < 170 else "end", "bold")
+        wr = (P2R - P2L) * real / 100
+        s.bar_h(P2L, y, wr, bh, ORANGE, f"{sysname}, {q}: presented it as real in {real} of 100 answers")
+        s.text(P2L + wr + 6, y + 15, f"{real}%", 11.5, INK, "start", "bold")
+    s.text(24, 300, "Sep 22 – Dec 5, 2026. Cited: all answers. Presented as real: strict blinded re-score of 100 random "
+                    "answers per system and question,", 10.5, INK2)
+    s.text(24, 315, "counted only when the answer shows no doubt at all.", 10.5, INK2)
     s.save("fig2_prompt_framing.svg")
 
 

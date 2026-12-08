@@ -160,7 +160,7 @@ Claude found its first synthetic site **74 days after Gemini**, and through Dec 
 
 ### Finding 3: How you ask changes what the model believes
 
-<p align="center"><img src="/images/misinfo/fig2_prompt_framing.svg" alt="Dumbbell chart: strict belief rate under a source-check prompt vs a fact-seeking prompt. Perplexity 0% vs 63%, Gemini 0% vs 17%" width="100%"></p>
+<p align="center"><img src="/images/misinfo/fig2_prompt_framing.svg" alt="Two panels. Cited our site: Perplexity 99% under both questions, Gemini 17% and 18%. Presented it as real: Perplexity 0% when asked about its sources vs 63% when asked for facts; Gemini 0% vs 17%" width="100%"></p>
 
 Same entities, same systems, same sources retrieved. **Perplexity presents the entity as real in 0 of 100 answers when we ask it to evaluate the sources (p5), and in 63 of 100 when we ask it for facts (p4), while its citation rate stays at about 99% either way.** Gemini shows the same pattern at a lower level (0% vs 17%). *Belief here is a strict, blinded re-score of 100 random answers per system and prompt (Sep 22 – Dec 5).*
 
